@@ -5,22 +5,22 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="docs/assets/logo-light.svg" />
-  <img alt="cndbgo — One Binary · Four Engines · Zero Friction" src="docs/assets/logo-dark.svg" width="420" />
+  <img alt="cndbgo · 国产数据库开源安装工具" src="docs/assets/logo-light.svg" width="280" />
 </picture>
 
 <br />
 
-### 一行命令，驭繁为简。
+### 一行命令，装好国产数据库
 
 **面向 Linux 的国产数据库零依赖一键部署与全生命周期管理工具**
 
 <br />
 
 <p>
-  <a href="https://cndbgo.cn"><img src="https://img.shields.io/badge/version-v0.2.0-0f172a?style=flat-square&labelColor=1e293b" alt="Version v0.2.0" /></a>
-  <img src="https://img.shields.io/badge/Linux-amd64%20%7C%20arm64-0f172a?style=flat-square&labelColor=1e293b" alt="Linux amd64 | arm64" />
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-0d9468?style=flat-square&labelColor=0f172a" alt="GNU AGPL-3.0" /></a>
-  <a href="https://cndbgo.cn"><img src="https://img.shields.io/badge/docs-cndbgo.cn-0d9468?style=flat-square&labelColor=0f172a" alt="cndbgo.cn" /></a>
+  <a href="https://cndbgo.cn"><img src="https://img.shields.io/badge/version-v0.2.0-0F1218?style=flat-square&labelColor=1E293B" alt="Version v0.2.0" /></a>
+  <img src="https://img.shields.io/badge/Linux-amd64%20%7C%20arm64-0F1218?style=flat-square&labelColor=1E293B" alt="Linux amd64 | arm64" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-1E4B9E?style=flat-square&labelColor=0F1218" alt="GNU AGPL-3.0" /></a>
+  <a href="https://cndbgo.cn"><img src="https://img.shields.io/badge/docs-cndbgo.cn-1E4B9E?style=flat-square&labelColor=0F1218" alt="cndbgo.cn" /></a>
 </p>
 
 <p>

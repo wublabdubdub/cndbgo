@@ -116,7 +116,7 @@ cndbgo uninstall <数据库|all> --purge
 
 ## 开源协议
 
-- 本项目源代码采用 **[GNU Affero General Public License v3.0（AGPL-3.0）](LICENSE)** 开源发布。个人学习与企业内部运维可免费使用；如对本项目进行二次修改、重新打包分发或对外提供网络服务，须遵循 AGPL-3.0 协议公开对应源码。如需闭源商业包装或单独商业授权，请通过 [cndbgo.cn](https://cndbgo.cn) 或 [GitHub Issues](https://github.com/wublabdubdub/cndbgo/issues) 联系。
+- 本项目源代码基于 **[GNU Affero General Public License v3.0（AGPL-3.0）](LICENSE)** 公开，**仅限个人学习、研究与非商业用途免费使用，不允许任何形式的商业使用、商业包装或转售**。如需商业使用或单独商业授权，请通过 [cndbgo.cn](https://cndbgo.cn) 或 [GitHub Issues](https://github.com/wublabdubdub/cndbgo/issues) 联系版权方获取书面许可。
 - 本仓库不包含任何数据库厂商安装介质与授权文件，各厂商介质及 License 遵循对应厂商的官方授权条款；第三方 Go 依赖许可详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
 ---

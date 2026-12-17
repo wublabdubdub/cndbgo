@@ -3,7 +3,7 @@
      font-family='"Instrument Sans", "SF Pro Display", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif'>
   <title id="logo-title">cndbgo 国产数据库开源安装工具</title>
 
-  <g transform="translate(8 12) scale(2.15)">
+  <g transform="translate(13.42 12) scale(2.15)">
     <g fill="#FAFAFA">
       <path d="M1.2 1.9H9.65L13.05 5.3H1.2Z"/>
       <path d="M1.2 7.5H15.25L18.65 10.9H1.2Z"/>
@@ -12,8 +12,8 @@
     </g>
     <path fill="#84B6FF" d="M12.76 1.9H18.7L28.8 12 18.7 22.1H12.76L22.86 12Z"/>
   </g>
-  <text x="86" y="51.5" fill="#FAFAFA" font-size="54" font-weight="700"
+  <text x="270.48" y="51.5" text-anchor="end" fill="#FAFAFA" font-size="54" font-weight="700"
         letter-spacing="-2.6">cndb<tspan fill="#84B6FF">go</tspan></text>
-  <text x="10.58" y="80" fill="#B4C2D8" font-size="14.5"
+  <text x="144" y="80" text-anchor="middle" fill="#B4C2D8" font-size="14.5"
         letter-spacing="2.2">国产数据库开源安装工具</text>
 </svg>

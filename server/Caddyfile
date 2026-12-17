@@ -1,0 +1,59 @@
+{
+	admin off
+	storage file_system "{$CNDBGO_STORAGE:C:/cndbgo/appdata}"
+}
+
+# 默认站点使用 HTTP。将 CNDBGO_SITE 设为域名可启用自动 HTTPS。
+{$CNDBGO_SITE:http://127.0.0.1:80} {
+	@release_files path /get /manifest.json
+	header @release_files >Cache-Control "no-cache"
+
+	vars cndbgo_cdn "{$CNDBGO_CDN:https://dl.cndbgo.cn}"
+	@r2 {
+		not vars cndbgo_cdn "off" ""
+		path /dist/cndbgo-linux-amd64 /dist/cndbgo-linux-arm64 /pkgs/dm8/dm8-linux-amd64.iso /pkgs/dm8/dm8-linux-arm64.iso /pkgs/kingbase/kingbase-v9-oracle-linux-amd64.rpm /pkgs/kingbase/kingbase-v9-oracle-linux-arm64.rpm /pkgs/kingbase/kingbase-v9-oracle-linux-amd64.deb /pkgs/kingbase/kingbase-v9-oracle-linux-arm64.deb /pkgs/vastbase/vastbase-linux-amd64.tar.gz /pkgs/vastbase/vastbase-linux-arm64.tar.gz /pkgs/highgo/highgo-enterprise-linux-amd64.bin /pkgs/highgo/highgo-enterprise-linux-arm64.bin
+		not header User-Agent Wget/*
+	}
+	handle @r2 {
+		header Cache-Control "no-store"
+		redir {http.vars.cndbgo_cdn}{uri} 302
+	}
+
+	@media path /pkgs/* /dist/*
+	handle @media {
+		header >Cache-Control "no-store"
+		reverse_proxy 127.0.0.1:9086 {
+			header_up Host {upstream_hostport}
+			unhealthy_request_count 64
+			transport http {
+				versions 1.1
+				max_conns_per_host 64
+			}
+		}
+	}
+	handle {
+		root * "{$CNDBGO_WWW:C:/cndbgo/www}"
+		header /get Content-Type "text/plain; charset=utf-8"
+		file_server {
+			hide *.part
+		}
+	}
+	handle_errors 503 {
+		header Retry-After "5"
+		respond "下载连接已满，请稍后重试。" 503
+	}
+}
+
+:9086 {
+	bind 127.0.0.1
+	root * "{$CNDBGO_WWW:C:/cndbgo/www}"
+	@release_files path /get /manifest.json
+	header @release_files >Cache-Control "no-cache"
+	@media path /pkgs/* /dist/*
+	header @media >Cache-Control "no-store"
+	header /get Content-Type "text/plain; charset=utf-8"
+	header X-Content-Type-Options nosniff
+	file_server {
+		hide *.part
+	}
+}

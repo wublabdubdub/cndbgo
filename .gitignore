@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+/.cndbgo-*
+/.gocache/
+/.gotmp/
+/.gotmp.*/
+/bin/
+/server/www/pkgs/
+/server/www/dist/
+caddy.env
+r2_credentials.json
+*.credentials

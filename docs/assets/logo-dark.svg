@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="104" viewBox="0 0 480 104"
+     role="img" aria-labelledby="logo-title">
+  <title id="logo-title">cndbgo · One Binary · Four Engines · Zero Friction</title>
+
+  <defs>
+    <linearGradient id="slate" x1="0%" y1="0%" x2="85%" y2="100%">
+      <stop stop-color="#132029"/>
+      <stop offset="100%" stop-color="#0b1218"/>
+    </linearGradient>
+    <radialGradient id="reflection" cx="28%" cy="0%" r="68%" gradientTransform="scale(1 .65)">
+      <stop stop-color="#70e0b6" stop-opacity=".09"/>
+      <stop offset="100%" stop-color="#70e0b6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop stop-color="#395b59"/>
+      <stop offset="45%" stop-color="#263c46"/>
+    </linearGradient>
+    <linearGradient id="mint" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop stop-color="#70e0b6"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="alloy">
+      <stop stop-color="#9bb6c4" stop-opacity=".88"/>
+      <stop offset="100%" stop-color="#648395" stop-opacity=".76"/>
+    </linearGradient>
+  </defs>
+
+  <g transform="translate(8 16)">
+    <rect width="72" height="72" rx="18" fill="url(#slate)"/>
+    <rect width="72" height="72" rx="18" fill="url(#reflection)"/>
+    <rect x=".5" y=".5" width="71" height="71" rx="17.5" fill="none" stroke="url(#rim)"/>
+
+    <path d="M 16 24 H 22 L 31 36 L 22 48 H 16 L 25 36 Z" fill="url(#mint)"/>
+    <rect x="35" y="22" width="23" height="4" rx="2" fill="url(#mint)"/>
+    <g fill="url(#alloy)">
+      <rect x="35" y="30" width="23" height="4" rx="2"/>
+      <rect x="35" y="38" width="23" height="4" rx="2" opacity=".84"/>
+      <rect x="35" y="46" width="23" height="4" rx="2" opacity=".68"/>
+    </g>
+
+    <g fill="#70e0b6">
+      <circle cx="56" cy="57" r="4" opacity=".12"/>
+      <circle cx="56" cy="57" r="1.5"/>
+    </g>
+  </g>
+
+  <g font-family="'SF Pro Display', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="102" y="55" fill="#eef4f8" font-size="44" font-weight="700"
+          letter-spacing="-1.2">cndb<tspan fill="#70e0b6">go</tspan></text>
+    <text x="102" y="78" fill="#8fa6b5" font-size="10.5" font-weight="600"
+          letter-spacing="1.6">ONE BINARY · FOUR ENGINES · ZERO FRICTION</text>
+  </g>
+</svg>

@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.tar.gz binary
+*.so binary
+/server/www/get text eol=lf
+/internal/offline/install.sh text eol=lf

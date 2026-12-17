@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"
+     role="img" aria-labelledby="icon-title">
+  <title id="icon-title">cndbgo</title>
+
+  <defs>
+    <linearGradient id="slate" x1="0%" y1="0%" x2="85%" y2="100%">
+      <stop stop-color="#132029"/>
+      <stop offset="100%" stop-color="#0b1218"/>
+    </linearGradient>
+    <radialGradient id="reflection" cx="28%" cy="0%" r="68%" gradientTransform="scale(1 .65)">
+      <stop stop-color="#70e0b6" stop-opacity=".09"/>
+      <stop offset="100%" stop-color="#70e0b6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop stop-color="#395b59"/>
+      <stop offset="45%" stop-color="#263c46"/>
+    </linearGradient>
+    <linearGradient id="mint" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop stop-color="#70e0b6"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="alloy">
+      <stop stop-color="#9bb6c4" stop-opacity=".88"/>
+      <stop offset="100%" stop-color="#648395" stop-opacity=".76"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="4" y="4" width="120" height="120" rx="30" fill="url(#slate)"/>
+  <rect x="4" y="4" width="120" height="120" rx="30" fill="url(#reflection)"/>
+  <rect x="5" y="5" width="118" height="118" rx="29" fill="none" stroke="url(#rim)" stroke-width="2"/>
+
+  <path d="M 31 44 H 41 L 56 64 L 41 84 H 31 L 46 64 Z" fill="url(#mint)"/>
+  <rect x="62" y="41" width="39" height="7" rx="3.5" fill="url(#mint)"/>
+  <g fill="url(#alloy)">
+    <rect x="62" y="54" width="39" height="7" rx="3.5"/>
+    <rect x="62" y="67" width="39" height="7" rx="3.5" opacity=".84"/>
+    <rect x="62" y="80" width="39" height="7" rx="3.5" opacity=".68"/>
+  </g>
+
+  <g fill="#70e0b6">
+    <circle cx="97" cy="99" r="7" opacity=".12"/>
+    <circle cx="97" cy="99" r="2.5"/>
+  </g>
+</svg>

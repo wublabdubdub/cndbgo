@@ -1,0 +1,16 @@
+{
+  "objects": [
+    "dist/cndbgo-linux-amd64",
+    "dist/cndbgo-linux-arm64",
+    "pkgs/dm8/dm8-linux-amd64.iso",
+    "pkgs/dm8/dm8-linux-arm64.iso",
+    "pkgs/kingbase/kingbase-v9-oracle-linux-amd64.rpm",
+    "pkgs/kingbase/kingbase-v9-oracle-linux-arm64.rpm",
+    "pkgs/kingbase/kingbase-v9-oracle-linux-amd64.deb",
+    "pkgs/kingbase/kingbase-v9-oracle-linux-arm64.deb",
+    "pkgs/vastbase/vastbase-linux-amd64.tar.gz",
+    "pkgs/vastbase/vastbase-linux-arm64.tar.gz",
+    "pkgs/highgo/highgo-enterprise-linux-amd64.bin",
+    "pkgs/highgo/highgo-enterprise-linux-arm64.bin"
+  ]
+}

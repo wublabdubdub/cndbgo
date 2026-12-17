@@ -1,0 +1,486 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 022
+
+paint() {
+    local fd=$1 color=$2 value=$3
+    if [[ -t "$fd" && -z "${NO_COLOR+x}" ]]; then
+        printf '\033[%sm%s\033[0m' "$color" "$value" >&"$fd"
+    else
+        printf '%s' "$value" >&"$fd"
+    fi
+}
+
+heading() {
+    local fd=$1 color=$2 mark=$3 title=$4
+    printf '  ' >&"$fd"
+    paint "$fd" "$color" "$mark"
+    printf ' ' >&"$fd"
+    paint "$fd" '1;37' "$title"
+    printf '\n' >&"$fd"
+}
+
+guide() {
+    local fd=$1 mark=$2 label=$3
+    printf '  ' >&"$fd"
+    paint "$fd" 2 "$mark  $label"
+}
+
+fail() {
+    local title=$1 detail=${2:-} line label='详情   '
+    heading 2 31 '✕' '引导失败'
+    title=${title//$'\033'/\\x1b}
+    title=${title//$'\r'/\\r}
+    detail=${detail//$'\033'/\\x1b}
+    detail=${detail//$'\r'/\\r}
+    if [[ -z "$detail" ]]; then
+        guide 2 '╵' "$label"
+        printf '%s\n' "$title" >&2
+        exit 1
+    fi
+    guide 2 '│' '说明   '
+    printf '%s\n' "$title" >&2
+    while [[ "$detail" == *$'\n'* ]]; do
+        line=${detail%%$'\n'*}
+        guide 2 '│' "$label"
+        printf '%s\n' "$line" >&2
+        detail=${detail#*$'\n'}
+        label='       '
+    done
+    guide 2 '╵' "$label"
+    printf '%s\n' "$detail" >&2
+    exit 1
+}
+
+interrupted() {
+    heading 2 33 '▲' '引导已中断'
+    guide 2 '╵' '提示   '
+    printf '%s\n' '请重新执行引导命令。' >&2
+    exit 130
+}
+
+cli_ready() {
+    local entry=$1 command=cndbgo
+    if [[ "$entry" != /usr/local/bin/cndbgo ]]; then
+        printf -v command '%q' "$entry"
+    fi
+    if [[ -n "$root" ]]; then
+        printf -v command '%s --root %q' "$command" "$root"
+    fi
+    heading 1 32 '✓' 'cndbgo CLI 已就绪'
+    guide 1 '│' '入口       '
+    printf '%s\n' "$entry"
+    guide 1 '│' '分发源     '
+    printf '%s\n' "${mirror//$'\033'/\\x1b}"
+    guide 1 '│' '查看介质   '
+    paint 1 2 '$ '
+    paint 1 36 "$command list"
+    printf '\n'
+    guide 1 '╵' '安装达梦   '
+    paint 1 2 '$ '
+    paint 1 36 "$command install dm8"
+    printf '\n'
+}
+
+privilege_fail() {
+    local solutions source
+    printf -v source '%q' "$mirror/get"
+    printf -v solutions '%s\n%s\n%s' \
+        '切换到 root 后重新执行。' \
+        "安装并配置 sudo 后执行 curl -fsSL $source | sudo bash -s cli" \
+        "无管理员权限时使用隔离模式 curl -fsSL $source | bash -s -- --root ~/cndbgo cli"
+    fail "$1" "$solutions"
+}
+
+has_control_tty() {
+    case "${CNDBGO_TEST_TTY:-auto}" in
+        yes) return 0 ;;
+        no) return 1 ;;
+    esac
+    [[ -r /dev/tty && -w /dev/tty ]] && { : </dev/tty; } 2>/dev/null
+}
+
+as_root() {
+    if [[ "$use_sudo" == yes ]]; then
+        sudo -n -- "$@"
+    else
+        "$@"
+    fi
+}
+
+apt_update() {
+    [[ "$apt_updated" == no ]] || return 0
+    apt_updated=yes
+    as_root env DEBIAN_FRONTEND=noninteractive apt-get -q update
+}
+
+install_packages() {
+    local index=''
+    if command -v dnf >/dev/null 2>&1; then
+        as_root dnf -q -y --setopt=install_weak_deps=False install "$@"
+    elif command -v yum >/dev/null 2>&1; then
+        as_root yum -q -y install "$@"
+    elif command -v apt-get >/dev/null 2>&1; then
+        for index in /var/lib/apt/lists/*_Packages*; do
+            [[ -s "$index" ]] && break
+        done
+        if [[ ! -s "$index" ]]; then apt_update || true; fi
+        if ! as_root env DEBIAN_FRONTEND=noninteractive apt-get -q -y --no-install-recommends install "$@"; then
+            [[ "$apt_updated" == no ]] || return 1
+            apt_update || return 1
+            as_root env DEBIAN_FRONTEND=noninteractive apt-get -q -y --no-install-recommends install "$@"
+        fi
+    elif command -v zypper >/dev/null 2>&1; then
+        as_root zypper --non-interactive install -y "$@"
+    else
+        return 1
+    fi
+}
+
+resolve_root() {
+    local rest=$1 path='' part target hops=0
+    case "$rest" in
+        '~'|'~/'*) [[ -n "${HOME:-}" ]] || return 1; rest=$HOME${rest:1} ;;
+        '~'*) return 1 ;;
+        /*) ;;
+        *) rest=$PWD/$rest ;;
+    esac
+    while [[ -n "$rest" ]]; do
+        part=${rest%%/*}
+        if [[ "$rest" == */* ]]; then rest=${rest#*/}; else rest=''; fi
+        case "$part" in
+            ''|.) ;;
+            ..) path=${path%/*} ;;
+            *)
+                if [[ -L "$path/$part" ]]; then
+                    ((++hops <= 40)) || return 1
+                    target=$(readlink "$path/$part") || return 1
+                    if [[ "$target" == /* ]]; then path=''; fi
+                    rest=$target/$rest
+                else
+                    path+=/$part
+                fi
+                ;;
+        esac
+    done
+    printf '%s\n' "${path:-/}"
+}
+
+stream_sha256() {
+    local result
+    if command -v sha256sum >/dev/null 2>&1; then
+        result=$(sha256sum) || return 1
+        printf '%s\n' "${result%% *}"
+    elif command -v shasum >/dev/null 2>&1; then
+        result=$(shasum -a 256) || return 1
+        printf '%s\n' "${result%% *}"
+    elif command -v openssl >/dev/null 2>&1; then
+        result=$(openssl dgst -sha256) || return 1
+        printf '%s\n' "${result##* }"
+    else
+        printf '%s\n' '未找到 sha256sum、shasum 或 openssl' >&2
+        return 1
+    fi
+}
+
+download() {
+    local url=$1 target=$2 optional=${3:-no} attempt detail='' status=1
+    local -a command
+    if [[ "$downloader" == curl ]]; then
+        command=(curl --proto "$protocols" --proto-redir "$protocols" --connect-timeout 15 --retry 0 -fsSL -o "$target" -- "$url")
+    else
+        # Wget has no portable way to constrain the redirect protocol.
+        command=(wget -nv --max-redirect=0 --tries=1 --timeout=60 -O "$target" -- "$url")
+    fi
+    for ((attempt=1; attempt<=5; attempt++)); do
+        if detail=$("${command[@]}" 2>&1); then
+            return 0
+        else
+            status=$?
+        fi
+        rm -f -- "$target" || return 1
+        if [[ "$optional" == yes && "$detail" =~ (^|[^0-9])404([^0-9]|$) ]]; then
+            return 44
+        fi
+        if ((attempt < 5)); then sleep 2 || return 1; fi
+    done
+    printf '%s\n' "$detail" >&2
+    return "$status"
+}
+
+ensure_directory() {
+    local dir=$1 component=$1
+    while [[ "$component" != / && -n "$component" ]]; do
+        if as_root test -L "$component"; then fail "管理目录包含符号链接 $component"; fi
+        component=${component%/*}
+    done
+    as_root mkdir -p -- "$dir" || fail "无法创建目录 $dir"
+}
+
+replace() {
+    # Both forms prevent mv from treating a destination symlink as a directory.
+    if [[ "$kernel" == Darwin ]]; then
+        as_root mv -fh -- "$1" "$2"
+    else
+        as_root mv -fT -- "$1" "$2"
+    fi
+}
+
+cleanup() {
+    local dir result=0
+    for dir in "$link_scratch" "$state_scratch" "$bin_scratch" "$release_scratch"; do
+        if [[ -n "$dir" ]]; then as_root rm -rf -- "$dir" || result=1; fi
+    done
+    if [[ -n "$scratch" ]]; then rm -rf -- "$scratch" || result=1; fi
+    if [[ "$locked" == yes ]]; then
+        if as_root rmdir -- "$home/.get-lock"; then locked=no; else result=1; fi
+    fi
+    return "$result"
+}
+
+stage_file() {
+    local mode=$1 source=$2 staged=$3
+    # Open the download as the invoking user before copying it to private staging.
+    if [[ "$source" != "$staged" ]]; then
+        as_root tee -- "$staged" < "$source" >/dev/null || return 1
+    fi
+    as_root chmod "$mode" "$staged"
+}
+
+cache_manifest() {
+    local state="$prefix/.state" source='' downloads
+    ensure_directory "$state"
+    state_scratch=$(as_root mktemp -d "$state/.get.XXXXXXXX") || fail '无法创建清单缓存临时目录'
+    downloads=$state_scratch
+    if [[ "$use_sudo" == yes ]]; then downloads=$scratch; fi
+    if [[ -f "$state/mirror" && ! -L "$state/mirror" ]]; then
+        source=$(cat -- "$state/mirror") || fail '无法读取上次分发源'
+    fi
+    if [[ "$source" != "$mirror" ]]; then
+        as_root rm -f -- "$state/manifest.json" || fail '无法移除旧分发源的清单缓存'
+    fi
+    printf '%s\n' "$mirror" > "$downloads/mirror" || fail '无法写入分发源记录'
+    stage_file 0644 "$downloads/mirror" "$state_scratch/mirror" || fail '无法暂存分发源记录'
+    replace "$state_scratch/mirror" "$state/mirror" || fail '无法保存分发源'
+    if download "$mirror/manifest.json" "$downloads/manifest.json" yes >/dev/null 2>&1; then
+        stage_file 0644 "$downloads/manifest.json" "$state_scratch/manifest.json" || fail '无法暂存清单缓存'
+        replace "$state_scratch/manifest.json" "$state/manifest.json" || fail '无法保存清单缓存'
+    fi
+}
+
+cached_binary() {
+    [[ ! -L "$version" && ! -L "$version/bin" && ! -L "$executable" && -f "$executable" && -x "$executable" ]] &&
+        [[ $(stream_sha256 2>/dev/null < "$executable") == "$digest" ]]
+}
+
+download_binary() {
+    local detail actual
+    heading 1 36 '→' '下载 cndbgo 静态二进制'
+    detail=$(download "$mirror/dist/$name" "$scratch/cndbgo" 2>&1) ||
+        fail "无法下载静态二进制 $mirror/dist/$name" "$detail"
+    actual=$(stream_sha256 2>&1 < "$scratch/cndbgo") || fail '无法计算二进制 SHA256' "$actual"
+    [[ "$actual" == "$digest" ]] || fail '二进制 SHA256 校验失败'
+}
+
+main() {
+    local default_mirror='__CNDBGO_DEFAULT_MIRROR__'
+    case "$default_mirror" in __CNDBGO_*) default_mirror=https://cndbgo.cn ;; esac
+    local mirror=${CNDBGO_MIRROR:-$default_mirror} root=${CNDBGO_HOME:-}
+    local prefix home protocols links downloader detail uid kernel machine arch name
+    local scratch='' link_scratch='' state_scratch='' bin_scratch='' release_scratch='' locked=no
+    local apt_updated=no production=no use_sudo=no
+    local -a install_args=()
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            --mirror)
+                [[ -n "${2:-}" && "$2" != --* ]] || fail '--mirror 缺少分发源地址'
+                mirror=$2
+                shift
+                ;;
+            --root)
+                [[ -n "${2:-}" && "$2" != --* ]] || fail '--root 缺少目录'
+                root=$2
+                shift
+                ;;
+            --mirror=*) mirror=${1#*=} ;;
+            --root=*) root=${1#*=}; [[ -n "$root" ]] || fail '--root 缺少目录' ;;
+            --all) install_args+=(all) ;;
+            --) shift; if [[ $# -gt 0 ]]; then install_args+=("$@"); fi; break ;;
+            *) install_args+=("$1") ;;
+        esac
+        shift
+    done
+    if [[ -z "${install_args[0]:-}" ]]; then install_args=(all); fi
+    if [[ "${install_args[0]}" == cli && ${#install_args[@]} -ne 1 ]]; then
+        fail 'cli 仅接受 --root 和 --mirror'
+    fi
+
+    [[ "$mirror" != *[[:space:][:cntrl:]]* && "$mirror" != *[\?#]* ]] ||
+        fail '分发源地址不能包含空白字符、查询参数或片段'
+    case "$mirror" in
+        https://?*) protocols='=https' ;;
+        http://?*) protocols='=http,https' ;;
+        *) fail '分发源必须是 HTTP 或 HTTPS 地址' ;;
+    esac
+    while [[ "$mirror" == */ ]]; do mirror=${mirror%/}; done
+    [[ "$mirror" == *://?* && "${mirror#*://}" != /* ]] || fail '分发源地址缺少主机名'
+
+    uid=$(id -u 2>&1) || fail '无法读取当前用户 ID' "$uid"
+    kernel=$(uname -s 2>&1) || fail '无法检测操作系统' "$kernel"
+    if [[ -n "$root" ]]; then
+        [[ "$uid" != 0 ]] || fail '隔离根目录需以普通用户使用'
+        [[ "$root" != *[[:cntrl:]]* ]] || fail '请指定独立的隔离根目录'
+        root=$(resolve_root "$root") || fail '无法解析隔离根路径'
+        [[ "$root" != / && "$root" != *[[:cntrl:]]* ]] || fail '请指定独立的隔离根目录'
+    else
+        [[ "$kernel" == Linux ]] || fail '裸机安装需在 Linux 上运行，隔离测试请使用 --root'
+        production=yes
+        if [[ "$uid" != 0 ]]; then
+            command -v sudo >/dev/null 2>&1 || privilege_fail '未找到 sudo，裸机安装需要管理员权限'
+            if ! sudo -n true >/dev/null 2>&1; then
+                has_control_tty || privilege_fail '当前普通用户缺少免密 sudo 权限，且无交互终端可输入密码'
+                heading 2 36 '→' '需要管理员权限，正在通过 sudo 验证凭据'
+                sudo -v </dev/tty || privilege_fail 'sudo 权限验证失败'
+            fi
+            use_sudo=yes
+        fi
+    fi
+    if [[ "$production" == no && -n "${CNDBGO_TEST_BINARY_NAME:-}" ]]; then
+        name=$CNDBGO_TEST_BINARY_NAME
+        [[ "$name" =~ ^cndbgo-[a-zA-Z0-9._-]+$ ]] || fail '测试二进制文件名无效'
+    else
+        [[ "$kernel" == Linux ]] || fail "当前操作系统没有发布静态 CLI $kernel"
+        machine=$(uname -m 2>&1) || fail '无法检测 CPU 架构' "$machine"
+        case "$machine" in
+            x86_64|amd64) arch=amd64 ;;
+            aarch64|arm64) arch=arm64 ;;
+            loongarch64|loong64) arch=loongarch64 ;;
+            sw_64|sw64) arch=sw64 ;;
+            *) fail "当前 CPU 架构没有发布静态 CLI $machine" ;;
+        esac
+        name=cndbgo-linux-$arch
+    fi
+
+    if ! command -v curl >/dev/null 2>&1 && ! command -v wget >/dev/null 2>&1 && [[ "$production" == yes ]]; then
+        install_packages curl ca-certificates >/dev/null 2>&1 || true
+        hash -r
+    fi
+    if command -v curl >/dev/null 2>&1; then
+        downloader=curl
+    elif command -v wget >/dev/null 2>&1; then
+        downloader=wget
+    else
+        fail '未找到 curl 或 wget'
+    fi
+
+    prefix="$root/opt/cndbgo"
+    home="$prefix/.release"
+    links="$root/usr/local/bin"
+    trap cleanup EXIT
+    if [[ "$use_sudo" == yes ]]; then
+        scratch=$(mktemp -d "${TMPDIR:-${HOME:-/tmp}}/cndbgo-get.XXXXXXXX") || fail '无法创建用户引导临时目录'
+    else
+        ensure_directory "$home"
+        ensure_directory "$links"
+        scratch=$(mktemp -d "$home/.get.XXXXXXXX") || fail '无法创建引导临时目录'
+    fi
+    detail=$(download "$mirror/dist/$name.sha256" "$scratch/checksum" 2>&1) ||
+        fail "无法下载校验文件 $mirror/dist/$name.sha256" "$detail"
+    local digest filename extra checksum
+    checksum=$(cat -- "$scratch/checksum") || fail '无法读取 SHA256 校验文件'
+    [[ "$checksum" != *$'\n'* ]] || fail 'SHA256 校验文件应只有一条记录'
+    read -r digest filename extra <<< "$checksum"
+    [[ "$digest" =~ ^[0-9a-f]{64}$ && "$filename" == "$name" && -z "$extra" ]] ||
+        fail 'SHA256 校验文件的摘要或文件名无效'
+
+    local version="$home/$digest" executable="$home/$digest/bin/cndbgo" previous
+    if [[ "$use_sudo" == yes ]]; then
+        if ! cached_binary; then download_binary; fi
+        ensure_directory "$home"
+        ensure_directory "$links"
+    fi
+
+    local attempt pending_interrupt=no
+    # Record the lock before the interrupt handler attempts cleanup.
+    trap 'pending_interrupt=yes' INT TERM
+    for ((attempt=0; attempt<100; attempt++)); do
+        [[ "$pending_interrupt" == no ]] || break
+        if as_root mkdir -- "$home/.get-lock" 2>/dev/null; then locked=yes; break; fi
+        sleep 0.1
+    done
+    trap interrupted INT TERM
+    [[ "$pending_interrupt" == no ]] || interrupted
+    [[ "$locked" == yes ]] || fail "另一个引导正在更新发行目录 $home"
+    if ! cached_binary; then
+        if [[ ! -f "$scratch/cndbgo" ]]; then download_binary; fi
+        ensure_directory "$version/bin"
+        local staged="$scratch/cndbgo" actual
+        if [[ "$use_sudo" == yes ]]; then
+            bin_scratch=$(as_root mktemp -d "$version/bin/.get.XXXXXXXX") || fail '无法创建发行版本临时目录'
+            staged="$bin_scratch/cndbgo"
+        fi
+        stage_file 0755 "$scratch/cndbgo" "$staged" || fail '无法暂存静态二进制'
+        if [[ "$use_sudo" == yes ]]; then
+            actual=$(as_root cat -- "$staged" | stream_sha256) || fail '无法复验待发布二进制 SHA256'
+            [[ "$actual" == "$digest" ]] || fail '待发布二进制 SHA256 校验失败'
+        fi
+        replace "$staged" "$executable" || fail '无法发布静态二进制'
+    fi
+    [[ ! -d "$home/current" || -L "$home/current" ]] || fail '发行版本入口 current 已被目录占用'
+    local current="$scratch/current"
+    if [[ "$use_sudo" == yes ]]; then
+        release_scratch=$(as_root mktemp -d "$home/.get.XXXXXXXX") || fail '无法创建发行入口临时目录'
+        current="$release_scratch/current"
+    fi
+    as_root ln -s -- "$digest" "$current" || fail '无法创建发行版本入口'
+    replace "$current" "$home/current" || fail '无法切换当前发行版本'
+
+    local entry="$links/cndbgo" target="$home/current/bin/cndbgo" old=''
+    if [[ -L "$entry" ]]; then old=$(readlink "$entry"); fi
+    if [[ ! -e "$entry" && ! -L "$entry" ]] || [[ "$old" == "$home/"* ]]; then
+        if [[ "$old" != "$target" ]]; then
+            link_scratch=$(as_root mktemp -d "$links/.cndbgo-get.XXXXXXXX") || fail '无法创建 CLI 入口临时目录'
+            as_root ln -s -- "$target" "$link_scratch/cndbgo" || fail '无法创建 CLI 命令'
+            replace "$link_scratch/cndbgo" "$entry" || fail '无法发布 CLI 命令'
+        fi
+    else
+        entry=$target
+        if [[ "${install_args[0]}" != cli ]]; then
+            heading 2 33 '▲' "CLI 命令路径已被占用，当前入口 $target"
+        fi
+    fi
+
+    cache_manifest
+    for previous in "$home"/*; do
+        [[ "$previous" != "$version" && "$previous" != "$home/current" ]] || continue
+        if [[ -d "$previous" || -L "$previous" ]]; then
+            as_root rm -rf -- "$previous" || fail "无法清理历史版本 $previous"
+        fi
+    done
+    as_root rm -rf -- "$prefix/.runtime" || fail '无法清理旧版运行时目录'
+
+    cleanup || fail '无法清理引导临时目录或安装锁'
+    trap - EXIT
+    if [[ "$use_sudo" == yes ]]; then
+        local key
+        local -a cli_env=("CNDBGO_MIRROR=$mirror")
+        for key in CNDBGO_DOWNLOAD_THREADS NO_COLOR TERM LANG LC_ALL LC_CTYPE HTTP_PROXY HTTPS_PROXY NO_PROXY http_proxy https_proxy no_proxy; do
+            if [[ -n "${!key+x}" ]]; then cli_env+=("$key=${!key}"); fi
+        done
+        if [[ "${install_args[0]}" == cli ]]; then
+            as_root /usr/bin/env -- "${cli_env[@]}" "$target" welcome --entry "$entry" 2>/dev/null || cli_ready "$entry"
+        else
+            as_root /usr/bin/env -- "${cli_env[@]}" "$target" install "${install_args[@]}"
+        fi
+        return
+    fi
+    if [[ "${install_args[0]}" == cli ]]; then
+        (CNDBGO_HOME=$root CNDBGO_MIRROR=$mirror exec "$target" welcome --entry "$entry") 2>/dev/null || cli_ready "$entry"
+        return
+    fi
+    # Resolve the version while the release is available and execute the new CLI.
+    CNDBGO_HOME=$root CNDBGO_MIRROR=$mirror exec "$target" install "${install_args[@]}"
+}
+
+trap interrupted INT TERM
+main "$@"

@@ -1,0 +1,4 @@
+OPENSSL_1_1_1b {
+    global: EVP_KDF_*;
+    local: *;
+};

@@ -1,0 +1,564 @@
+{
+  "schema": 1,
+  "description": "按数据库大版本、兼容模式、发行架构和 ABI 筛选。优先匹配可用介质，再按发行版版本、发行版族、通用三层及 priority 降序选择。size 和 sha256 均为 null 的条目等待分发站同步。",
+  "licenses": {
+    "dm8": "https://eco.dameng.com/download/",
+    "kingbase": "https://www.kingbase.com.cn/download.html",
+    "vastbase": "https://www.vastdata.com.cn/",
+    "highgo": "https://www.highgo.com/download"
+  },
+  "packages": [
+    {
+      "engine": "dm8",
+      "arch": "amd64",
+      "version": "DM8",
+      "format": "iso",
+      "path": "pkgs/dm8/dm8-linux-amd64.iso",
+      "match": {
+        "exact": [
+          "centos:7",
+          "rocky:9"
+        ],
+        "family": [],
+        "generic": true
+      },
+      "priority": 0,
+      "min_glibc": "2.17",
+      "size": null,
+      "sha256": null,
+      "major": "dm8"
+    },
+    {
+      "engine": "dm8",
+      "arch": "arm64",
+      "version": "DM8",
+      "format": "iso",
+      "path": "pkgs/dm8/dm8-linux-arm64.iso",
+      "match": {
+        "exact": [
+          "kylin:10",
+          "openeuler:22.03"
+        ],
+        "family": [],
+        "generic": true
+      },
+      "priority": 0,
+      "min_glibc": "2.17",
+      "size": null,
+      "sha256": null,
+      "major": "dm8"
+    },
+    {
+      "engine": "dm8",
+      "arch": "arm64",
+      "version": "DM8",
+      "format": "iso",
+      "path": "pkgs/dm8/dm8-openeuler24-arm64.iso",
+      "match": {
+        "exact": [
+          "openeuler:24.03"
+        ],
+        "family": [],
+        "generic": false
+      },
+      "priority": 0,
+      "min_glibc": "2.17",
+      "size": null,
+      "sha256": null,
+      "major": "dm8"
+    },
+    {
+      "engine": "kingbase",
+      "arch": "amd64",
+      "version": "V9R2",
+      "format": "iso",
+      "path": "pkgs/kingbase/kingbase-linux-amd64.iso",
+      "match": {
+        "exact": [],
+        "family": [
+          "euler",
+          "kylin"
+        ],
+        "generic": true
+      },
+      "priority": 5,
+      "min_glibc": "2.17",
+      "size": null,
+      "sha256": null,
+      "major": "v9",
+      "modes": [
+        "oracle"
+      ]
+    },
+    {
+      "engine": "kingbase",
+      "arch": "arm64",
+      "version": "V9R2",
+      "format": "iso",
+      "path": "pkgs/kingbase/kingbase-linux-arm64.iso",
+      "match": {
+        "exact": [],
+        "family": [
+          "euler",
+          "kylin"
+        ],
+        "generic": true
+      },
+      "priority": 5,
+      "min_glibc": "2.17",
+      "size": null,
+      "sha256": null,
+      "major": "v9",
+      "modes": [
+        "oracle"
+      ]
+    },
+    {
+      "engine": "kingbase",
+      "arch": "amd64",
+      "version": "V9R2",
+      "major": "v9",
+      "modes": [
+        "oracle"
+      ],
+      "format": "rpm",
+      "path": "pkgs/kingbase/kingbase-v9-oracle-linux-amd64.rpm",
+      "match": {
+        "exact": [],
+        "family": [
+          "rhel7",
+          "rhel8",
+          "rhel9",
+          "euler",
+          "kylin",
+          "suse"
+        ],
+        "generic": true
+      },
+      "priority": 20,
+      "min_glibc": "2.17",
+      "size": null,
+      "sha256": null
+    },
+    {
+      "engine": "kingbase",
+      "arch": "arm64",
+      "version": "V9R2",
+      "major": "v9",
+      "modes": [
+        "oracle"
+      ],
+      "format": "rpm",
+      "path": "pkgs/kingbase/kingbase-v9-oracle-linux-arm64.rpm",
+      "match": {
+        "exact": [],
+        "family": [
+          "rhel7",
+          "rhel8",
+          "rhel9",
+          "euler",
+          "kylin",
+          "suse"
+        ],
+        "generic": true
+      },
+      "priority": 20,
+      "min_glibc": "2.17",
+      "size": null,
+      "sha256": null
+    },
+    {
+      "engine": "kingbase",
+      "arch": "amd64",
+      "version": "V9R2",
+      "major": "v9",
+      "modes": [
+        "oracle"
+      ],
+      "format": "deb",
+      "path": "pkgs/kingbase/kingbase-v9-oracle-linux-amd64.deb",
+      "match": {
+        "exact": [],
+        "family": [
+          "debian"
+        ],
+        "generic": false
+      },
+      "priority": 25,
+      "min_glibc": "2.17",
+      "size": null,
+      "sha256": null
+    },
+    {
+      "engine": "kingbase",
+      "arch": "arm64",
+      "version": "V9R2",
+      "major": "v9",
+      "modes": [
+        "oracle"
+      ],
+      "format": "deb",
+      "path": "pkgs/kingbase/kingbase-v9-oracle-linux-arm64.deb",
+      "match": {
+        "exact": [],
+        "family": [
+          "debian"
+        ],
+        "generic": false
+      },
+      "priority": 25,
+      "min_glibc": "2.17",
+      "size": null,
+      "sha256": null
+    },
+    {
+      "engine": "kingbase",
+      "arch": "amd64",
+      "version": "V9R1",
+      "major": "v9",
+      "modes": [
+        "pg",
+        "sqlserver",
+        "oracle",
+        "mysql"
+      ],
+      "format": "iso",
+      "path": "pkgs/kingbase/kingbase-v9-pg-linux-amd64.iso",
+      "match": {
+        "exact": [],
+        "family": [
+          "euler",
+          "kylin"
+        ],
+        "generic": true
+      },
+      "priority": 2,
+      "min_glibc": "2.17",
+      "size": null,
+      "sha256": null
+    },
+    {
+      "engine": "kingbase",
+      "arch": "arm64",
+      "version": "V9R1",
+      "major": "v9",
+      "modes": [
+        "pg",
+        "sqlserver",
+        "oracle",
+        "mysql"
+      ],
+      "format": "iso",
+      "path": "pkgs/kingbase/kingbase-v9-pg-linux-arm64.iso",
+      "match": {
+        "exact": [],
+        "family": [
+          "euler",
+          "kylin"
+        ],
+        "generic": true
+      },
+      "priority": 2,
+      "min_glibc": "2.17",
+      "size": null,
+      "sha256": null
+    },
+    {
+      "engine": "kingbase",
+      "arch": "amd64",
+      "version": "V9R3",
+      "major": "v9",
+      "modes": [
+        "mysql"
+      ],
+      "format": "iso",
+      "path": "pkgs/kingbase/kingbase-v9-mysql-linux-amd64.iso",
+      "match": {
+        "exact": [],
+        "family": [
+          "euler",
+          "kylin"
+        ],
+        "generic": true
+      },
+      "priority": 20,
+      "min_glibc": "2.17",
+      "size": null,
+      "sha256": null
+    },
+    {
+      "engine": "kingbase",
+      "arch": "arm64",
+      "version": "V9R3",
+      "major": "v9",
+      "modes": [
+        "mysql"
+      ],
+      "format": "iso",
+      "path": "pkgs/kingbase/kingbase-v9-mysql-linux-arm64.iso",
+      "match": {
+        "exact": [],
+        "family": [
+          "euler",
+          "kylin"
+        ],
+        "generic": true
+      },
+      "priority": 20,
+      "min_glibc": "2.17",
+      "size": null,
+      "sha256": null
+    },
+    {
+      "engine": "kingbase",
+      "arch": "amd64",
+      "version": "V9R4",
+      "major": "v9",
+      "modes": [
+        "sqlserver"
+      ],
+      "format": "iso",
+      "path": "pkgs/kingbase/kingbase-v9-sqlserver-linux-amd64.iso",
+      "match": {
+        "exact": [],
+        "family": [
+          "euler",
+          "kylin"
+        ],
+        "generic": true
+      },
+      "priority": 20,
+      "min_glibc": "2.17",
+      "size": null,
+      "sha256": null
+    },
+    {
+      "engine": "kingbase",
+      "arch": "amd64",
+      "version": "V8R6",
+      "major": "v8",
+      "modes": [
+        "oracle",
+        "mysql",
+        "pg",
+        "sqlserver"
+      ],
+      "format": "iso",
+      "path": "pkgs/kingbase/kingbase-v8-linux-amd64.iso",
+      "match": {
+        "exact": [],
+        "family": [
+          "euler",
+          "kylin"
+        ],
+        "generic": true
+      },
+      "priority": 10,
+      "min_glibc": "2.17",
+      "size": null,
+      "sha256": null
+    },
+    {
+      "engine": "kingbase",
+      "arch": "arm64",
+      "version": "V8R6",
+      "major": "v8",
+      "modes": [
+        "oracle",
+        "mysql",
+        "pg",
+        "sqlserver"
+      ],
+      "format": "iso",
+      "path": "pkgs/kingbase/kingbase-v8-linux-arm64.iso",
+      "match": {
+        "exact": [],
+        "family": [
+          "euler",
+          "kylin"
+        ],
+        "generic": true
+      },
+      "priority": 10,
+      "min_glibc": "2.17",
+      "size": null,
+      "sha256": null
+    },
+    {
+      "engine": "vastbase",
+      "arch": "amd64",
+      "version": "V3.0",
+      "format": "tar.gz",
+      "path": "pkgs/vastbase/vastbase-linux-amd64.tar.gz",
+      "match": {
+        "exact": [
+          "kylin:10",
+          "openeuler:22.03",
+          "openeuler:24.03"
+        ],
+        "family": [
+          "euler",
+          "kylin"
+        ],
+        "generic": true
+      },
+      "priority": 0,
+      "min_glibc": "2.17",
+      "size": null,
+      "sha256": null,
+      "major": "v3.0"
+    },
+    {
+      "engine": "vastbase",
+      "arch": "arm64",
+      "version": "V3.0",
+      "format": "tar.gz",
+      "path": "pkgs/vastbase/vastbase-linux-arm64.tar.gz",
+      "match": {
+        "exact": [
+          "kylin:10",
+          "openeuler:22.03",
+          "openeuler:24.03"
+        ],
+        "family": [
+          "euler",
+          "kylin"
+        ],
+        "generic": true
+      },
+      "priority": 0,
+      "min_glibc": "2.17",
+      "size": null,
+      "sha256": null,
+      "major": "v3.0"
+    },
+    {
+      "engine": "vastbase",
+      "arch": "amd64",
+      "version": "V2.2",
+      "format": "tar.gz",
+      "path": "pkgs/vastbase/vastbase-v2.2-linux-amd64.tar.gz",
+      "match": {
+        "exact": [
+          "kylin:10",
+          "openeuler:22.03",
+          "openeuler:24.03"
+        ],
+        "family": [
+          "euler",
+          "kylin"
+        ],
+        "generic": true
+      },
+      "priority": 0,
+      "min_glibc": "2.17",
+      "size": null,
+      "sha256": null,
+      "major": "v2.2"
+    },
+    {
+      "engine": "vastbase",
+      "arch": "arm64",
+      "version": "V2.2",
+      "format": "tar.gz",
+      "path": "pkgs/vastbase/vastbase-v2.2-linux-arm64.tar.gz",
+      "match": {
+        "exact": [
+          "kylin:10",
+          "openeuler:22.03",
+          "openeuler:24.03"
+        ],
+        "family": [
+          "euler",
+          "kylin"
+        ],
+        "generic": true
+      },
+      "priority": 0,
+      "min_glibc": "2.17",
+      "size": null,
+      "sha256": null,
+      "major": "v2.2"
+    },
+    {
+      "engine": "highgo",
+      "arch": "amd64",
+      "os": "linux",
+      "version": "V4.5",
+      "format": "rpm",
+      "path": "pkgs/highgo/highgo-see-linux-amd64.rpm",
+      "match": {
+        "exact": [],
+        "family": [],
+        "generic": true
+      },
+      "priority": 0,
+      "min_glibc": "2.17",
+      "size": null,
+      "sha256": null,
+      "edition": "see",
+      "major": "v4.5"
+    },
+    {
+      "engine": "highgo",
+      "arch": "arm64",
+      "os": "linux",
+      "version": "V4.5",
+      "format": "rpm",
+      "path": "pkgs/highgo/highgo-see-linux-arm64.rpm",
+      "match": {
+        "exact": [],
+        "family": [],
+        "generic": true
+      },
+      "priority": 0,
+      "min_glibc": "2.17",
+      "size": null,
+      "sha256": null,
+      "edition": "see",
+      "major": "v4.5"
+    },
+    {
+      "engine": "highgo",
+      "arch": "amd64",
+      "os": "linux",
+      "version": "V9.0.10",
+      "format": "bin",
+      "path": "pkgs/highgo/highgo-enterprise-linux-amd64.bin",
+      "match": {
+        "exact": [],
+        "family": [],
+        "generic": true
+      },
+      "priority": 0,
+      "min_glibc": "2.17",
+      "size": null,
+      "sha256": null,
+      "edition": "enterprise",
+      "kind": "bin",
+      "license_required": true,
+      "major": "v9.0"
+    },
+    {
+      "engine": "highgo",
+      "arch": "arm64",
+      "os": "linux",
+      "version": "V9.0.10",
+      "format": "bin",
+      "path": "pkgs/highgo/highgo-enterprise-linux-arm64.bin",
+      "match": {
+        "exact": [],
+        "family": [],
+        "generic": true
+      },
+      "priority": 0,
+      "min_glibc": "2.17",
+      "size": null,
+      "sha256": null,
+      "edition": "enterprise",
+      "kind": "bin",
+      "license_required": true,
+      "major": "v9.0"
+    }
+  ]
+}
